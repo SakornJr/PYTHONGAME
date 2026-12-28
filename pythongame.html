@@ -1,0 +1,769 @@
+<!DOCTYPE html><html lang="th" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arcane Code Quest — บอสไฟต์เอาตัวรอดด้วยโค้ด</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F6BE42',
+        'on-primary': '#402D00',
+        'primary-container': '#D4A024',
+        'on-primary-container': '#261900',
+        'secondary': '#45DFA4',
+        'on-secondary': '#003825',
+        'secondary-container': '#006C4B',
+        'on-secondary-container': '#BEFFDC',
+        'tertiary': '#FF847D',
+        'on-tertiary': '#410004',
+        'tertiary-container': '#930013',
+        'on-tertiary-container': '#FFDAD7',
+        'armor': '#38BDF8',
+        'on-armor': '#082F49',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#FACC15',
+        'on-warning': '#422006',
+        'background': '#11131D',
+        'on-background': '#E1E1F0',
+        'surface': '#11131D',
+        'surface-container-lowest': '#0C0E17',
+        'surface-container-low': '#191B25',
+        'surface-container': '#1D1F29',
+        'surface-container-high': '#282934',
+        'surface-container-highest': '#32343F',
+        'on-surface': '#E1E1F0',
+        'on-surface-variant': '#C5C5D3',
+        'outline': '#5C5E6A',
+        'outline-variant': '#32343F',
+        'code-highlight': '#332910',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Chakra Petch"', 'sans-serif'],
+        'headline': ['"Chakra Petch"', 'sans-serif'],
+        'title': ['"Prompt"', 'sans-serif'],
+        'body': ['"Prompt"', 'sans-serif'],
+        'label': ['"Prompt"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'code-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'bar-shift': '250ms',
+        'modal-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'bar-shift': '0ms',
+        'modal-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'bar-shift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'modal-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shakeHit 320ms ease-out;
+    }
+
+    @keyframes floatPop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.9); }
+      25% { opacity: 1; transform: translateY(-4px) scale(1.05); }
+      100% { opacity: 0; transform: translateY(-22px) scale(1); }
+    }
+    .animate-float-pop {
+      animation: floatPop 900ms ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col max-w-[1440px] mx-auto px-gutter-lg py-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top RPG Header Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md rounded-md bg-surface-container-low border border-outline-variant px-gutter-lg py-3">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">swords</span>
+        </div>
+        <div>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+            บอสไฟต์: เอาตัวรอดด้วยโค้ด
+          </h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">
+            ต่อยอดจากสไลด์: เกมรู้ได้ไงว่าเราตาย? (hp = 100)
+          </p>
+        </div>
+      </div>
+
+      <!-- Python Topic Mastery Pills -->
+      <div class="flex flex-wrap items-center gap-gutter-sm" aria-label="หัวข้อ Python ที่เรียนรู้">
+        <span id="topic-var" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">ตัวแปร hp</span>
+        </span>
+
+        <span id="topic-eq" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-highest text-on-surface-variant border border-outline-variant transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">calculate</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">สมการ hp = hp - 20</span>
+        </span>
+
+        <span id="topic-fstring" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-highest text-on-surface-variant border border-outline-variant transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">terminal</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">f&#34;HP เหลือ {hp}&#34;</span>
+        </span>
+
+        <span id="topic-ifelse" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-highest text-on-surface-variant border border-outline-variant transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">fork_right</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">if / else เช็กแพ้-ชนะ</span>
+        </span>
+      </div>
+
+      <!-- Reset Button -->
+      <button id="btn-reset" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary hover:bg-surface-container-highest active:scale-95 transition-transform duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">refresh</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">เริ่มใหม่ (hp = 100)</span>
+      </button>
+    </header>
+
+    <!-- Main 12-Column PC Game Cockpit -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg flex-1 items-stretch">
+
+      <!-- LEFT 7 COLS: Fantasy Boss Battle Arena -->
+      <section class="lg:col-span-7 flex flex-col gap-gutter-md">
+
+        <!-- Arena Stage Card -->
+        <div class="relative rounded-md border border-outline-variant overflow-hidden bg-surface-container-low flex flex-col justify-between flex-1">
+          <!-- Atmospheric Fantasy Backdrop -->
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB2Egv1ZCc4f7Bs79tHDGulZvxHB_SjrtQ55f09ckW_88MoFnoMS6q-0SsMgBvrpMh4PeBz_wF3axAjWWiJT3ocOONo6aCecV2biDMqlyVDvaGMxY7yF9Q6qXzamyKKrOrM9ojhisrcPY5rVCYJJlsoJcsZxOEbC4zz9HoEfDDqGGiGZ0gngUa0ndI0_feIqyjM1or6gdG_P3FBjBwSEJAi-Na4pqE1znQRsq7mDk7d8Kg1wltSgWnCIA" alt="สังเวียนมังกรเงายามค่ำคืน" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none">
+          <div class="absolute inset-0 bg-surface-container-lowest/70 pointer-events-none"></div>
+
+          <!-- Arena Content -->
+          <div class="relative z-10 p-gutter-lg flex flex-col gap-gutter-lg flex-1 justify-between">
+
+            <!-- Turn & Combat Log Banner -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm rounded bg-surface-container-low/90 border border-outline-variant px-gutter-md py-2.5">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-3 py-0.5 rounded-full bg-surface-container-highest border border-outline-variant text-primary">
+                  <span id="turn-counter" data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">เทิร์นที่ 1</span>
+                </span>
+                <p id="battle-narration" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                  มังกรเงาปรากฏตัว! เลือกคำสั่งด้านล่างเพื่อดูการทำงานของโค้ด Python
+                </p>
+              </div>
+              <span id="armor-badge" hidden data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-armor text-on-armor">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">เกราะทำงาน (-15 ดาเมจ)</span>
+              </span>
+            </div>
+
+            <!-- Combatants Grid: Hero vs Shadow Dragon Boss -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch my-auto">
+
+              <!-- HERO PANEL -->
+              <article id="hero-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative rounded-md bg-surface-container/90 border border-outline-variant p-gutter-md flex flex-col gap-gutter-md transition-colors duration-state-change">
+                <!-- Floating damage/heal popup -->
+                <div id="hero-float" class="hidden absolute top-3 right-3 z-20 px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant font-code text-code-md tabular-nums"></div>
+
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <div>
+                    <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">ผู้กล้าอัศวิน (เรา)</h2>
+                    <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">ตัวแปร: hp</p>
+                  </div>
+                  <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant text-secondary">
+                    <span id="hero-hp-badge" data-design-text-token="code-md" class="font-code text-code-md tabular-nums">100 / 100</span>
+                  </span>
+                </header>
+
+                <div class="relative rounded overflow-hidden border border-outline-variant bg-surface-container-lowest aspect-square max-h-56 mx-auto w-full">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDbqeG2QvHLluQuz5GYxpiKaFwKi62yM0E6XJizbWX38staH1n8E2k60q48NaSSKwsZ3mN4Pzk4LgdPHFPxo5EJeYd_VnA8oRcZcRDBZoLBbXCYRo0IfljZ_8XKfawxLKAzTx7cEZWOxSBDQ2OdGTNKcwsQdPfqeayteyhk0gAU8laHKaUVOf6eI-5bWNHKuMk9VG7gVS5sGtkgZX3oWkWok-2ER4l58-vhyi3pLtjV0j7zQmMg" alt="ผู้กล้าอัศวินถือดาบรูนเรืองแสง" class="w-full h-full object-cover">
+                  <div id="hero-shield-overlay" hidden class="absolute inset-0 border-4 border-armor bg-armor/15 pointer-events-none"></div>
+                </div>
+
+                <!-- Hero HP Bar -->
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">พลังชีวิต (HP)</span>
+                    <span id="hero-status-text" data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">พร้อมสู้</span>
+                  </div>
+                  <div class="w-full h-3.5 rounded-full bg-surface-container-lowest border border-outline-variant overflow-hidden">
+                    <div id="hero-hp-bar" class="h-full rounded-full bg-secondary transition-all duration-bar-shift ease-bar-shift" style="width: 100%;"></div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- BOSS PANEL -->
+              <article id="boss-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative rounded-md bg-surface-container/90 border border-outline-variant p-gutter-md flex flex-col gap-gutter-md transition-colors duration-state-change">
+                <!-- Floating boss damage popup -->
+                <div id="boss-float" class="hidden absolute top-3 right-3 z-20 px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant font-code text-code-md tabular-nums"></div>
+
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <div>
+                    <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">มังกรเงา (Boss)</h2>
+                    <p data-design-text-token="label-sm" class="font-label text-label-sm text-tertiary">โจมตีสวนกลับ: -20 HP</p>
+                  </div>
+                  <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant text-tertiary">
+                    <span id="boss-hp-badge" data-design-text-token="code-md" class="font-code text-code-md tabular-nums">100 / 100</span>
+                  </span>
+                </header>
+
+                <div class="relative rounded overflow-hidden border border-outline-variant bg-surface-container-lowest aspect-square max-h-56 mx-auto w-full">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDe422lCOu_KLEftSPQPYHFbkQdbiENmlnvmgEQg-W3cmOc8D-afgJRoBVagk_Ntf_bZISBM-ZlJqyNOAbOiep10g-msRCbnEjWIZpe_N1A6R5J7vMeDcVfZOWiO3JnZ1rxW5rzkkKOmKTn8uJKLUi64BVDJV-d1X0JLhfBB5pT5QGQlUIylgY--z9Jo5CCNmxlv0qwMD0KTLbVYB4B1bOgtTKoZQYhscPHP8tkxU-ad7lnm3oo" alt="บอสมังกรเงาเพลิงสีชาด" class="w-full h-full object-cover">
+                </div>
+
+                <!-- Boss HP Bar -->
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">พลังชีวิตบอส (Boss HP)</span>
+                    <span id="boss-status-text" data-design-text-token="label-sm" class="font-label text-label-sm text-tertiary">กำลังคำราม</span>
+                  </div>
+                  <div class="w-full h-3.5 rounded-full bg-surface-container-lowest border border-outline-variant overflow-hidden">
+                    <div id="boss-hp-bar" class="h-full rounded-full bg-danger transition-all duration-bar-shift ease-bar-shift" style="width: 100%;"></div>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+
+            <!-- Action Command Deck (3 RPG Buttons) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container-low/95 border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">แผงคำสั่งผู้เล่น (กดเพื่อรันโค้ด)</h3>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">
+                  สังเกตไฮไลต์โค้ดด้านขวาแบบเรียลไทม์
+                </span>
+              </header>
+
+              <footer class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                <!-- Action 1: Attack (-20 HP) -->
+                <button id="btn-attack" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex items-center justify-center gap-gutter-sm px-gutter-md py-3.5 rounded bg-primary text-on-primary border border-primary-container hover:bg-primary-container active:scale-95 transition-transform duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
+                  <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">swords</span>
+                  <div class="text-left">
+                    <div data-design-text-token="label-lg" class="font-label text-label-lg">โจมตี (-20 HP)</div>
+                    <div data-design-text-token="code-sm" class="font-code text-code-sm opacity-90">hp = hp - 20</div>
+                  </div>
+                </button>
+
+                <!-- Action 2: Heal (+15 HP) -->
+                <button id="btn-heal" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="flex items-center justify-center gap-gutter-sm px-gutter-md py-3.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-secondary hover:bg-surface-container-highest active:scale-95 transition-transform duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
+                  <span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+                  <div class="text-left">
+                    <div data-design-text-token="label-lg" class="font-label text-label-lg">ฮีล (+15 HP)</div>
+                    <div data-design-text-token="code-sm" class="font-code text-code-sm text-secondary">hp = hp + 15</div>
+                  </div>
+                </button>
+
+                <!-- Action 3: Equip Armor -->
+                <button id="btn-armor" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="flex items-center justify-center gap-gutter-sm px-gutter-md py-3.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-armor hover:bg-surface-container-highest active:scale-95 transition-transform duration-state-change ease-state-change disabled:opacity-40 disabled:pointer-events-none">
+                  <span class="material-symbols-outlined text-armor" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">shield</span>
+                  <div class="text-left">
+                    <div data-design-text-token="label-lg" class="font-label text-label-lg">ใส่เกราะ</div>
+                    <div data-design-text-token="code-sm" class="font-code text-code-sm text-armor">armor = True</div>
+                  </div>
+                </button>
+              </footer>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT 5 COLS: Live Python Code Box & Terminal Console -->
+      <aside class="lg:col-span-5 flex flex-col gap-gutter-md">
+
+        <!-- Variable Memory Boxes (Inspired by Slide 3: กล่องเก็บค่า) -->
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div id="mem-hp" class="rounded-md bg-surface-container-low border border-outline-variant px-gutter-md py-3 transition-colors duration-state-change">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">กล่อง hp</div>
+            <div id="mem-hp-val" data-design-text-token="headline-md" class="font-code text-headline-md text-primary tabular-nums">100</div>
+          </div>
+
+          <div id="mem-boss" class="rounded-md bg-surface-container-low border border-outline-variant px-gutter-md py-3 transition-colors duration-state-change">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">กล่อง boss_hp</div>
+            <div id="mem-boss-val" data-design-text-token="headline-md" class="font-code text-headline-md text-tertiary tabular-nums">100</div>
+          </div>
+
+          <div id="mem-armor" class="rounded-md bg-surface-container-low border border-outline-variant px-gutter-md py-3 transition-colors duration-state-change">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">กล่อง armor</div>
+            <div id="mem-armor-val" data-design-text-token="headline-md" class="font-code text-headline-md text-armor">False</div>
+          </div>
+        </div>
+
+        <!-- Live Python Code Box -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm flex-1">
+          <header class="flex items-center justify-between gap-gutter-sm pb-2 border-b border-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Live execution active" class="inline-block w-2.5 h-2.5 rounded-full bg-secondary"></span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">กล่องโค้ด Python (เรียลไทม์)</h2>
+            </div>
+            <span data-design-text-token="code-sm" class="font-code text-code-sm text-primary">boss_fight.py</span>
+          </header>
+
+          <!-- Code Lines Container -->
+          <div class="rounded bg-surface-container-lowest border border-outline-variant p-gutter-md font-code text-code-md flex flex-col gap-1 overflow-x-auto">
+            <div id="code-line-1" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">1</span>
+              <span><span class="text-on-surface">hp = </span><span id="code-hp-init" class="text-primary">100</span></span>
+            </div>
+            <div id="code-line-2" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">2</span>
+              <span><span class="text-on-surface">boss_hp = </span><span id="code-boss-init" class="text-tertiary">100</span></span>
+            </div>
+            <div id="code-line-3" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">3</span>
+              <span><span class="text-on-surface">armor = </span><span id="code-armor-init" class="text-armor">False</span></span>
+            </div>
+
+            <div class="px-2 py-0.5 flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">4</span>
+              <span class="text-on-surface-variant"># คำสั่งที่กดล่าสุด:</span>
+            </div>
+
+            <div id="code-line-5" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">5</span>
+              <span id="code-action-1" class="text-primary">hp = hp - 20</span>
+            </div>
+            <div id="code-line-6" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">6</span>
+              <span id="code-action-2" class="text-on-surface">print(<span class="text-secondary">f&#34;HP เหลือ {hp}&#34;</span>)</span>
+            </div>
+
+            <div class="px-2 py-0.5 flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">7</span>
+              <span class="text-on-surface-variant"># เช็กเงื่อนไขแพ้-ชนะ:</span>
+            </div>
+
+            <div id="code-line-8" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">8</span>
+                <span><span class="text-primary">if</span> hp &lt;= 0:</span>
+              </div>
+              <span id="eval-if" class="text-code-sm text-on-surface-variant"># False</span>
+            </div>
+            <div id="code-line-9" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">9</span>
+              <span class="pl-6">print(<span class="text-tertiary">&#34;GAME OVER&#34;</span>)</span>
+            </div>
+
+            <div id="code-line-10" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">10</span>
+                <span><span class="text-primary">elif</span> boss_hp &lt;= 0:</span>
+              </div>
+              <span id="eval-elif" class="text-code-sm text-on-surface-variant"># False</span>
+            </div>
+            <div id="code-line-11" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">11</span>
+              <span class="pl-6">print(<span class="text-primary">&#34;VICTORY!&#34;</span>)</span>
+            </div>
+
+            <div id="code-line-12" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">12</span>
+              <span><span class="text-primary">else</span>:</span>
+            </div>
+            <div id="code-line-13" class="px-2 py-0.5 rounded-sm transition-colors duration-state-change flex items-center gap-3">
+              <span class="text-on-surface-variant select-none w-4 text-right text-code-sm">13</span>
+              <span class="pl-6">print(<span class="text-secondary">&#34;ยังสู้ต่อได้!&#34;</span>)</span>
+            </div>
+          </div>
+
+          <!-- Terminal Output Console -->
+          <div class="flex flex-col gap-gutter-xs mt-auto pt-1">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">ผลลัพธ์หน้าจอ (Terminal Output)</span>
+              <span data-design-text-token="code-sm" class="font-code text-code-sm text-secondary">print()</span>
+            </div>
+            <div id="terminal-output" class="rounded bg-surface-container-lowest border border-outline-variant p-gutter-md font-code text-code-md min-h-[112px] max-h-36 overflow-y-auto flex flex-col gap-1">
+              <div class="text-secondary">&gt;&gt;&gt; HP เหลือ 100</div>
+              <div class="text-on-surface-variant">&gt;&gt;&gt; ยังสู้ต่อได้!</div>
+            </div>
+          </div>
+        </article>
+
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- GAME OVER / VICTORY Modal (Component Kit modal-alert / modal-standard) -->
+  <dialog id="result-modal" role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="result-modal-title" aria-describedby="result-modal-desc" class="rounded-lg bg-surface-container border border-danger p-gutter-lg text-on-surface max-w-md w-full backdrop:bg-scrim/80">
+    <header class="flex items-start justify-between gap-gutter-md mb-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span id="result-modal-icon" class="material-symbols-outlined text-danger text-[32px]" style="font-variation-settings: 'FILL' 1;">skull</span>
+        <div>
+          <h2 id="result-modal-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-danger">GAME OVER</h2>
+          <p id="result-modal-code" data-design-text-token="code-sm" class="font-code text-code-sm text-primary">if hp &lt;= 0: # True</p>
+        </div>
+      </div>
+    </header>
+
+    <div id="result-modal-desc" class="mb-gutter-lg flex flex-col gap-gutter-sm">
+      <p id="result-modal-body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        เงื่อนไข if hp &lt;= 0: เป็น True! โปรแกรมเลยหยุดและเด้งคำว่า GAME OVER ออกมา
+      </p>
+      <div class="rounded bg-surface-container-lowest border border-outline-variant p-3 font-code text-code-sm text-secondary" id="result-modal-terminal">
+        &gt;&gt;&gt; HP เหลือ 0<br>&gt;&gt;&gt; GAME OVER
+      </div>
+    </div>
+
+    <footer class="flex items-center justify-end gap-gutter-sm">
+      <button id="btn-modal-restart" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container active:scale-95 transition-transform duration-state-change">
+        <span class="material-symbols-outlined text-[18px]">replay</span>
+        <span id="btn-modal-restart-label" data-design-text-token="label-lg">คืนชีพ (hp = 100)</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <script>
+    (function () {
+      let hp = 100;
+      let bossHp = 100;
+      let armor = false;
+      let turn = 1;
+      let gameOver = false;
+
+      const elHeroHpBadge = document.getElementById('hero-hp-badge');
+      const elBossHpBadge = document.getElementById('boss-hp-badge');
+      const elHeroHpBar = document.getElementById('hero-hp-bar');
+      const elBossHpBar = document.getElementById('boss-hp-bar');
+      const elHeroStatus = document.getElementById('hero-status-text');
+      const elBossStatus = document.getElementById('boss-status-text');
+      const elHeroCard = document.getElementById('hero-card');
+      const elBossCard = document.getElementById('boss-card');
+      const elHeroFloat = document.getElementById('hero-float');
+      const elBossFloat = document.getElementById('boss-float');
+      const elHeroShieldOverlay = document.getElementById('hero-shield-overlay');
+      const elArmorBadge = document.getElementById('armor-badge');
+      const elTurnCounter = document.getElementById('turn-counter');
+      const elNarration = document.getElementById('battle-narration');
+
+      const elMemHp = document.getElementById('mem-hp-val');
+      const elMemBoss = document.getElementById('mem-boss-val');
+      const elMemArmor = document.getElementById('mem-armor-val');
+
+      const elCodeHpInit = document.getElementById('code-hp-init');
+      const elCodeBossInit = document.getElementById('code-boss-init');
+      const elCodeArmorInit = document.getElementById('code-armor-init');
+      const elCodeAction1 = document.getElementById('code-action-1');
+      const elEvalIf = document.getElementById('eval-if');
+      const elEvalElif = document.getElementById('eval-elif');
+      const elTerminal = document.getElementById('terminal-output');
+
+      const topicEq = document.getElementById('topic-eq');
+      const topicFstring = document.getElementById('topic-fstring');
+      const topicIfElse = document.getElementById('topic-ifelse');
+
+      const btnAttack = document.getElementById('btn-attack');
+      const btnHeal = document.getElementById('btn-heal');
+      const btnArmor = document.getElementById('btn-armor');
+      const btnReset = document.getElementById('btn-reset');
+
+      const resultModal = document.getElementById('result-modal');
+      const modalIcon = document.getElementById('result-modal-icon');
+      const modalTitle = document.getElementById('result-modal-title');
+      const modalCode = document.getElementById('result-modal-code');
+      const modalBody = document.getElementById('result-modal-body');
+      const modalTerminal = document.getElementById('result-modal-terminal');
+      const btnModalRestart = document.getElementById('btn-modal-restart');
+      const btnModalRestartLabel = document.getElementById('btn-modal-restart-label');
+
+      function markTopicMastered(el) {
+        el.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container transition-colors duration-state-change';
+        const icon = el.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.textContent = 'check_circle';
+          icon.style.fontVariationSettings = "'FILL' 1";
+        }
+      }
+
+      function showFloatPop(el, text, colorClass) {
+        el.textContent = text;
+        el.className = 'absolute top-3 right-3 z-20 px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant font-code text-code-md tabular-nums animate-float-pop ' + colorClass;
+        void el.offsetWidth;
+      }
+
+      function triggerShake(el) {
+        el.classList.remove('animate-shake');
+        void el.offsetWidth;
+        el.classList.add('animate-shake');
+      }
+
+      function clearHighlights() {
+        for (let i = 1; i <= 13; i++) {
+          const line = document.getElementById('code-line-' + i);
+          if (line) {
+            line.classList.remove('bg-code-highlight', 'ring-1', 'ring-primary');
+          }
+        }
+      }
+
+      function highlightLines(lineNumbers) {
+        clearHighlights();
+        lineNumbers.forEach(function (n) {
+          const line = document.getElementById('code-line-' + n);
+          if (line) {
+            line.classList.add('bg-code-highlight', 'ring-1', 'ring-primary');
+          }
+        });
+      }
+
+      function appendTerminal(lines) {
+        elTerminal.innerHTML = '';
+        lines.forEach(function (item) {
+          const div = document.createElement('div');
+          div.className = item.cls || 'text-secondary';
+          div.textContent = '>>> ' + item.text;
+          elTerminal.appendChild(div);
+        });
+        elTerminal.scrollTop = elTerminal.scrollHeight;
+      }
+
+      function updateUI(highlightSet, actionCodeHtml, terminalLines) {
+        const clampedHp = Math.max(0, Math.min(100, hp));
+        const clampedBoss = Math.max(0, Math.min(100, bossHp));
+
+        elHeroHpBadge.textContent = hp + ' / 100';
+        elBossHpBadge.textContent = bossHp + ' / 100';
+        elHeroHpBar.style.width = clampedHp + '%';
+        elBossHpBar.style.width = clampedBoss + '%';
+
+        if (hp <= 20) {
+          elHeroHpBar.className = 'h-full rounded-full bg-danger transition-all duration-bar-shift ease-bar-shift';
+          elHeroStatus.textContent = 'ใกล้หมดแรง!';
+          elHeroStatus.className = 'font-label text-label-sm text-danger';
+        } else if (hp <= 50) {
+          elHeroHpBar.className = 'h-full rounded-full bg-warning transition-all duration-bar-shift ease-bar-shift';
+          elHeroStatus.textContent = 'ระวังตัว!';
+          elHeroStatus.className = 'font-label text-label-sm text-warning';
+        } else {
+          elHeroHpBar.className = 'h-full rounded-full bg-secondary transition-all duration-bar-shift ease-bar-shift';
+          elHeroStatus.textContent = 'พร้อมสู้';
+          elHeroStatus.className = 'font-label text-label-sm text-secondary';
+        }
+
+        elBossStatus.textContent = bossHp <= 0 ? 'พ่ายแพ้แล้ว!' : (bossHp <= 40 ? 'บาดเจ็บหนัก' : 'กำลังคำราม');
+
+        elTurnCounter.textContent = 'เทิร์นที่ ' + turn;
+        elArmorBadge.hidden = !armor;
+        elHeroShieldOverlay.hidden = !armor;
+
+        elMemHp.textContent = hp;
+        elMemBoss.textContent = bossHp;
+        elMemArmor.textContent = armor ? 'True' : 'False';
+
+        elCodeHpInit.textContent = hp;
+        elCodeBossInit.textContent = bossHp;
+        elCodeArmorInit.textContent = armor ? 'True' : 'False';
+
+        if (actionCodeHtml) {
+          elCodeAction1.innerHTML = actionCodeHtml;
+        }
+
+        const isDead = hp <= 0;
+        const isWin = !isDead && bossHp <= 0;
+        elEvalIf.textContent = isDead ? '# True' : '# False';
+        elEvalIf.className = 'text-code-sm ' + (isDead ? 'text-danger' : 'text-on-surface-variant');
+        elEvalElif.textContent = isWin ? '# True' : '# False';
+        elEvalElif.className = 'text-code-sm ' + (isWin ? 'text-primary' : 'text-on-surface-variant');
+
+        highlightLines(highlightSet);
+        appendTerminal(terminalLines);
+
+        btnAttack.disabled = gameOver;
+        btnHeal.disabled = gameOver;
+        btnArmor.disabled = gameOver;
+      }
+
+      function checkOutcome(terminalLines) {
+        if (hp <= 0) {
+          gameOver = true;
+          terminalLines.push({ text: 'GAME OVER', cls: 'text-danger font-semibold' });
+          updateUI([5, 6, 8, 9], elCodeAction1.innerHTML, terminalLines);
+
+          resultModal.className = 'rounded-lg bg-surface-container border border-danger p-gutter-lg text-on-surface max-w-md w-full backdrop:bg-scrim/80';
+          modalIcon.textContent = 'skull';
+          modalIcon.className = 'material-symbols-outlined text-danger text-[32px]';
+          modalTitle.textContent = 'GAME OVER';
+          modalTitle.className = 'font-headline text-headline-lg text-danger';
+          modalCode.textContent = 'if hp <= 0:  # True';
+          modalBody.textContent = 'ค่า hp เหลือ ' + hp + ' ซึ่งน้อยกว่าหรือเท่ากับ 0! เงื่อนไข if hp <= 0: เป็น True โปรแกรมจึงแสดง GAME OVER';
+          modalTerminal.innerHTML = '&gt;&gt;&gt; HP เหลือ ' + hp + '<br>&gt;&gt;&gt; GAME OVER';
+          btnModalRestartLabel.textContent = 'คืนชีพ (hp = 100)';
+          if (typeof resultModal.showModal === 'function') resultModal.showModal();
+          return true;
+        }
+
+        if (bossHp <= 0) {
+          gameOver = true;
+          terminalLines.push({ text: 'VICTORY!', cls: 'text-primary font-semibold' });
+          updateUI([5, 6, 10, 11], elCodeAction1.innerHTML, terminalLines);
+
+          resultModal.className = 'rounded-lg bg-surface-container border border-primary p-gutter-lg text-on-surface max-w-md w-full backdrop:bg-scrim/80';
+          modalIcon.textContent = 'emoji_events';
+          modalIcon.className = 'material-symbols-outlined text-primary text-[32px]';
+          modalTitle.textContent = 'VICTORY!';
+          modalTitle.className = 'font-headline text-headline-lg text-primary';
+          modalCode.textContent = 'elif boss_hp <= 0:  # True';
+          modalBody.textContent = 'ยินดีด้วย! ปราบบอสมังกรสำเร็จด้วยโค้ด Python! เงื่อนไข elif boss_hp <= 0: เป็น True';
+          modalTerminal.innerHTML = '&gt;&gt;&gt; HP เหลือ ' + hp + '<br>&gt;&gt;&gt; VICTORY!';
+          btnModalRestartLabel.textContent = 'เล่นใหม่อีกครั้ง';
+          if (typeof resultModal.showModal === 'function') resultModal.showModal();
+          return true;
+        }
+
+        terminalLines.push({ text: 'ยังสู้ต่อได้!', cls: 'text-on-surface-variant' });
+        updateUI([5, 6, 12, 13], elCodeAction1.innerHTML, terminalLines);
+        return false;
+      }
+
+      btnAttack.addEventListener('click', function () {
+        if (gameOver) return;
+        markTopicMastered(topicEq);
+        markTopicMastered(topicFstring);
+        markTopicMastered(topicIfElse);
+
+        const bossDmg = 25;
+        bossHp = Math.max(0, bossHp - bossDmg);
+        showFloatPop(elBossFloat, '-' + bossDmg + ' HP', 'text-primary');
+        triggerShake(elBossCard);
+
+        let heroDmg = 20;
+        let actionHtml = 'boss_hp = boss_hp - 25; hp = hp - 20';
+        if (bossHp > 0) {
+          if (armor) {
+            heroDmg = 5;
+            armor = false;
+            actionHtml = 'hp = hp - 5  <span class="text-armor"># เกราะช่วยรับดาเมจ!</span>';
+            elNarration.textContent = 'ผู้กล้าฟันมังกร -25 HP! เกราะเวทช่วยลดดาเมจบอสเหลือ -5 HP';
+          } else {
+            elNarration.textContent = 'ผู้กล้าฟันมังกร -25 HP! มังกรเงาโจมตีสวนกลับ -20 HP';
+          }
+          hp = hp - heroDmg;
+          showFloatPop(elHeroFloat, '-' + heroDmg + ' HP', 'text-danger');
+          triggerShake(elHeroCard);
+        } else {
+          elNarration.textContent = 'ปิดฉาก! ผู้กล้าโจมตีมังกรเงาสำเร็จ!';
+        }
+
+        turn += 1;
+        elCodeAction1.innerHTML = actionHtml;
+        checkOutcome([{ text: 'HP เหลือ ' + hp, cls: 'text-secondary' }]);
+      });
+
+      btnHeal.addEventListener('click', function () {
+        if (gameOver) return;
+        markTopicMastered(topicEq);
+        markTopicMastered(topicFstring);
+        markTopicMastered(topicIfElse);
+
+        hp = Math.min(100, hp + 15);
+        showFloatPop(elHeroFloat, '+15 HP', 'text-secondary');
+        elNarration.textContent = 'ร่ายเวทฮีล! ตัวแปร hp เพิ่มขึ้น +15 HP';
+        turn += 1;
+        elCodeAction1.innerHTML = '<span class="text-secondary">hp = hp + 15</span>';
+        checkOutcome([{ text: 'HP เหลือ ' + hp, cls: 'text-secondary' }]);
+      });
+
+      btnArmor.addEventListener('click', function () {
+        if (gameOver) return;
+        markTopicMastered(topicFstring);
+        markTopicMastered(topicIfElse);
+
+        armor = true;
+        showFloatPop(elHeroFloat, 'เกราะ +1', 'text-armor');
+        elNarration.textContent = 'เปิดใช้งานเกราะเวท! การโจมตีครั้งถัดไปของบอสจะลดลงเหลือ -5 HP';
+        turn += 1;
+        elCodeAction1.innerHTML = '<span class="text-armor">armor = True</span>';
+        checkOutcome([{ text: 'HP เหลือ ' + hp, cls: 'text-secondary' }]);
+      });
+
+      function resetGame() {
+        hp = 100;
+        bossHp = 100;
+        armor = false;
+        turn = 1;
+        gameOver = false;
+        if (resultModal.open) resultModal.close();
+        elNarration.textContent = 'มังกรเงาปรากฏตัว! เลือกคำสั่งด้านล่างเพื่อดูการทำงานของโค้ด Python';
+        updateUI([1, 2, 3], '<span class="text-primary">hp = 100</span>', [
+          { text: 'HP เหลือ 100', cls: 'text-secondary' },
+          { text: 'ยังสู้ต่อได้!', cls: 'text-on-surface-variant' }
+        ]);
+      }
+
+      btnReset.addEventListener('click', resetGame);
+      btnModalRestart.addEventListener('click', resetGame);
+
+      // Initial state highlight
+      updateUI([1, 2, 3], '<span class="text-primary">hp = hp - 20</span>', [
+        { text: 'HP เหลือ 100', cls: 'text-secondary' },
+        { text: 'ยังสู้ต่อได้!', cls: 'text-on-surface-variant' }
+      ]);
+    })();
+  </script>
+
+
+</body></html>
